@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Playlist de Música</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="container cabecalho-conteudo">
+      <div>
+        <h1>Gerenciador de Playlist de Música</h1>
+        <p class="subtitulo">Estrutura de Dados I — Lista Duplamente Encadeada (UniRV)</p>
+      </div>
+      <div class="resumo-topo" aria-label="Resumo da playlist">
+        <span class="etiqueta-resumo">Músicas cadastradas: <strong id="contador-musicas">0</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container principal">
+    <div id="mensagem-status" class="mensagem-status oculto" role="status" aria-live="polite"></div>
+
+    <div class="grade-principal">
+      <section class="cartao cartao-player" aria-labelledby="titulo-player">
+        <div class="cartao-cabecalho">
+          <h2 id="titulo-player">Reprodutor</h2>
+          <span id="atual-estado" class="etiqueta-estado">Sem música selecionada</span>
+        </div>
+
+        <div class="musica-atual">
+          <div class="capa-simbolo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div class="musica-atual-dados">
+            <p class="rotulo-pequeno">Música atual</p>
+            <h3 id="atual-titulo">Nenhuma música na playlist</h3>
+            <p id="atual-artista" class="artista-atual">Adicione uma faixa para iniciar a reprodução</p>
+            <span id="atual-origem" class="etiqueta-origem oculto"></span>
+          </div>
+        </div>
+
+        <audio id="player-audio" preload="metadata"></audio>
+
+        <div class="area-progresso">
+          <span id="tempo-atual" class="tempo">00:00</span>
+          <input
+            type="range"
+            id="barra-progresso"
+            class="controle-deslizante"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Progresso da reprodução"
+            disabled
+          >
+          <span id="tempo-duracao" class="tempo">00:00</span>
+        </div>
+
+        <div class="controles-reproducao">
+          <button type="button" id="btn-anterior" class="botao botao-secundario" disabled aria-label="Música anterior">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"></path>
+            </svg>
+            <span>Anterior</span>
+          </button>
+
+          <button type="button" id="btn-reproduzir" class="botao botao-primario" disabled aria-label="Reproduzir música">
+            <svg id="icone-reproduzir" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+            <svg id="icone-pausar" class="oculto" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+            </svg>
+            <span id="texto-reproduzir">Reproduzir</span>
+          </button>
+
+          <button type="button" id="btn-proxima" class="botao botao-secundario" disabled aria-label="Próxima música">
+            <span>Próxima</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="controles-extras">
+          <button type="button" id="btn-repetir" class="botao botao-alternar" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span id="texto-repetir">Repetição: Desativada</span>
+          </button>
+
+          <div class="controle-volume">
+            <button type="button" id="btn-silenciar" class="botao botao-icone" aria-pressed="false" aria-label="Silenciar áudio">
+              <svg id="icone-volume-ativo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icone-volume-mudo" class="oculto" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+              <span id="texto-silenciar" class="texto-som">Som ativo</span>
+            </button>
+
+            <input
+              type="range"
+              id="controle-volume"
+              class="controle-deslizante volume-barra"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.8"
+              aria-label="Volume do áudio"
+            >
+            <span id="valor-volume" class="valor-volume">80%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cartao cartao-formulario" aria-labelledby="titulo-adicionar">
+        <div class="cartao-cabecalho">
+          <h2 id="titulo-adicionar">Adicionar Música</h2>
+        </div>
+
+        <form id="form-musica" class="formulario-musica" enctype="multipart/form-data">
+          <div class="campo">
+            <label for="campo-titulo">Título da música</label>
+            <input type="text" id="campo-titulo" name="titulo" maxlength="120" required placeholder="Ex.: Noturno em Dó">
+          </div>
+
+          <div class="campo">
+            <label for="campo-artista">Artista</label>
+            <input type="text" id="campo-artista" name="artista" maxlength="120" required placeholder="Ex.: Compositor">
+          </div>
+
+          <div class="campo">
+            <label for="campo-arquivo">Arquivo de áudio (MP3, WAV, OGG ou M4A — até 15 MB)</label>
+            <input type="file" id="campo-arquivo" name="arquivo" accept=".mp3,.wav,.ogg,.m4a,audio/*" required>
+          </div>
+
+          <fieldset class="campo-grupo">
+            <legend>Posição na lista duplamente encadeada</legend>
+            <div class="opcoes-posicao">
+              <label class="opcao-radio">
+                <input type="radio" name="posicao" value="inicio">
+                <span>Inserir no início</span>
+              </label>
+              <label class="opcao-radio">
+                <input type="radio" name="posicao" value="fim" checked>
+                <span>Inserir no final</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="btn-adicionar" class="botao botao-primario botao-cheio">
+            Adicionar à playlist
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <section class="cartao cartao-playlist" aria-labelledby="titulo-playlist">
+      <div class="cartao-cabecalho cabecalho-com-acoes">
+        <div>
+          <h2 id="titulo-playlist">Playlist</h2>
+          <p class="descricao-secao">
+            Selecione uma faixa para reproduzir, reorganize os nós ou alterne o sentido do percurso.
+            Total: <strong id="playlist-contador">0</strong> música(s).
+          </p>
+        </div>
+        <div class="seletor-ordem" role="group" aria-label="Ordem de exibição da playlist">
+          <button type="button" id="btn-ordem-normal" class="botao botao-alternar ativo" aria-pressed="true">
+            Ordem normal (Início → Fim)
+          </button>
+          <button type="button" id="btn-ordem-inversa" class="botao botao-alternar" aria-pressed="false">
+            Ordem inversa (Fim → Início)
+          </button>
+        </div>
+      </div>
+
+      <p id="playlist-vazia" class="estado-vazio">
+        A playlist está vazia. Adicione uma música pelo formulário acima para começar.
+      </p>
+
+      <ol id="lista-musicas" class="lista-musicas"></ol>
+    </section>
+
+    <section class="cartao cartao-estrutura" aria-labelledby="titulo-estrutura">
+      <div class="cartao-cabecalho cabecalho-com-acoes">
+        <div>
+          <h2 id="titulo-estrutura">Lista Duplamente Encadeada</h2>
+          <p class="descricao-secao">
+            Representação em tempo real dos nós e ponteiros mantidos em memória pelo backend em Go.
+          </p>
+        </div>
+        <span id="ponteiro-percurso" class="etiqueta-estado">Percurso: Início → Fim</span>
+      </div>
+
+      <div class="painel-ponteiros" aria-label="Ponteiros principais da lista">
+        <div class="item-ponteiro">
+          <span class="rotulo-ponteiro">Inicio</span>
+          <strong id="ponteiro-inicio">nil</strong>
+        </div>
+        <div class="item-ponteiro">
+          <span class="rotulo-ponteiro">Atual</span>
+          <strong id="ponteiro-atual">nil</strong>
+        </div>
+        <div class="item-ponteiro">
+          <span class="rotulo-ponteiro">Fim</span>
+          <strong id="ponteiro-fim">nil</strong>
+        </div>
+        <div class="item-ponteiro">
+          <span class="rotulo-ponteiro">Tamanho</span>
+          <strong id="ponteiro-tamanho">0</strong>
+        </div>
+      </div>
+
+      <div class="legenda-estrutura" aria-label="Legenda da estrutura">
+        <span class="badge-legenda badge-inicio">Inicio</span>
+        <span class="badge-legenda badge-atual">Atual</span>
+        <span class="badge-legenda badge-fim">Fim</span>
+        <span class="badge-legenda badge-nil">nil (limite da lista)</span>
+      </div>
+
+      <div id="visualizacao-lista" class="visualizacao-lista" aria-live="polite">
+        <p class="estado-vazio">Lista vazia: Inicio = nil | Fim = nil | Atual = nil</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Trabalho Acadêmico — Engenharia de Software — Universidade de Rio Verde (UniRV)</p>
+    </div>
+  </footer>
+</body>
+</html>
