@@ -1,0 +1,53 @@
+# Executaveis e binarios gerados na compilacao
+gerenciador-playlist
+music-player
+main
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+
+# Relatorios de cobertura gerados localmente
+coverage.out
+coverage.html
+*.cover
+
+# Arquivos de audio enviados pelo usuario
+musicas/uploads/*
+!musicas/uploads/.gitkeep
+
+# Arquivos temporarios
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+*.log
+
+# Configuracoes pessoais de IDEs e editores
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Arquivos de sistema do macOS e Windows
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Informacoes sensiveis e variaveis de ambiente
+.env
+.env.*
+*.pem
+*.key
