@@ -13,7 +13,7 @@
 | Nome | Matrícula |
 |---|---|
 | João Pedro Martins Lemes | A preencher |
-| Artur Vinícius Gebrim Lima | A preencher |
+| Artur Vinícius Gebrim Lima | 25107SFT026 |
 | Marcos Vinicius Pereira Cruvinel | 24207SFT051 |
 
 ## 1. Introdução
