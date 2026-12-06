@@ -743,7 +743,7 @@ input:focus-visible {
 .cadeia-nos {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: max-content;
   padding-bottom: 6px;
 }
@@ -782,7 +782,7 @@ input:focus-visible {
 }
 
 .no-card {
-  width: 230px;
+  width: 210px;
   border-radius: 10px;
   border: 1px solid var(--borda-forte);
   background-color: var(--fundo-elevado);

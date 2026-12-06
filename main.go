@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -94,12 +95,21 @@ func servirArquivosWeb(dirWeb string) http.HandlerFunc {
 			return
 		}
 
-		info, err := os.Stat(alvoAbs)
+		arquivo, err := os.Open(alvoAbs)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer arquivo.Close()
+
+		info, err := arquivo.Stat()
 		if err != nil || info.IsDir() {
 			http.NotFound(w, r)
 			return
 		}
 
-		http.ServeFile(w, r, alvoAbs)
+		// SectionReader evita uso direto de sendfile em ambientes restritos, preservando streaming e Range Requests.
+		leitor := io.NewSectionReader(arquivo, 0, info.Size())
+		http.ServeContent(w, r, info.Name(), info.ModTime(), leitor)
 	}
 }

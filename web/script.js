@@ -80,6 +80,12 @@
     el.barraProgresso.addEventListener("pointerdown", () => {
       estadoUI.arrastandoProgresso = true;
     });
+    el.barraProgresso.addEventListener("pointerup", () => {
+      estadoUI.arrastandoProgresso = false;
+    });
+    el.barraProgresso.addEventListener("pointercancel", () => {
+      estadoUI.arrastandoProgresso = false;
+    });
     el.barraProgresso.addEventListener("input", aoArrastarProgresso);
     el.barraProgresso.addEventListener("change", aplicarPosicaoProgresso);
 
@@ -90,8 +96,8 @@
 
     el.audio.addEventListener("loadedmetadata", atualizarMetadadosAudio);
     el.audio.addEventListener("timeupdate", atualizarProgressoAudio);
-    el.audio.addEventListener("play", atualizarEstadoBotaoReproducao);
-    el.audio.addEventListener("pause", atualizarEstadoBotaoReproducao);
+    el.audio.addEventListener("play", () => atualizarEstadoBotaoReproducao());
+    el.audio.addEventListener("pause", () => atualizarEstadoBotaoReproducao());
     el.audio.addEventListener("ended", aoFinalizarMusica);
     el.audio.addEventListener("error", aoErroAudio);
   }
@@ -101,7 +107,7 @@
     try {
       resposta = await fetch(url, opcoes);
     } catch (_erro) {
-      throw new Error("Nao foi possivel comunicar com o servidor. Verifique se o backend Go esta em execucao.");
+      throw new Error("Não foi possível comunicar com o servidor. Verifique se o backend Go está em execução.");
     }
 
     let dados = {};
@@ -139,11 +145,11 @@
     const arquivo = el.campoArquivo.files[0];
 
     if (!titulo || !artista) {
-      exibirMensagem("Informe o titulo e o artista da musica.", "erro");
+      exibirMensagem("Informe o título e o artista da música.", "erro");
       return;
     }
     if (!arquivo) {
-      exibirMensagem("Selecione um arquivo de audio valido.", "erro");
+      exibirMensagem("Selecione um arquivo de áudio válido.", "erro");
       return;
     }
 
@@ -161,13 +167,13 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel adicionar a musica.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível adicionar a música.", "erro");
         return;
       }
 
       el.formMusica.reset();
       aplicarEstadoPlaylist(dados.playlist, { iniciarReproducao: false });
-      exibirMensagem(dados.mensagem || "Musica adicionada com sucesso.", "sucesso");
+      exibirMensagem(dados.mensagem || "Música adicionada com sucesso.", "sucesso");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     } finally {
@@ -184,7 +190,7 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel selecionar a musica.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível selecionar a música.", "erro");
         return;
       }
 
@@ -193,7 +199,7 @@
         iniciarReproducao: true,
         reiniciarMesmaFaixa: mesmaFaixa && el.audio.ended,
       });
-      exibirMensagem(dados.mensagem || "Musica selecionada.", "info");
+      exibirMensagem(dados.mensagem || "Música selecionada.", "info");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     }
@@ -210,14 +216,14 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel remover a musica.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível remover a música.", "erro");
         return;
       }
 
       aplicarEstadoPlaylist(dados.playlist, {
         iniciarReproducao: estavaTocando && removendoAtual,
       });
-      exibirMensagem(dados.mensagem || "Musica removida da playlist.", "sucesso");
+      exibirMensagem(dados.mensagem || "Música removida da playlist.", "sucesso");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     }
@@ -235,7 +241,7 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel reorganizar a playlist.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível reorganizar a playlist.", "erro");
         return;
       }
 
@@ -262,10 +268,10 @@
         if (dados.fimDaPlaylist) {
           el.audio.pause();
           atualizarEstadoBotaoReproducao("Reprodução concluída");
-          exibirMensagem("Fim da playlist alcancado. Ative a repeticao para reiniciar automaticamente.", "info");
+          exibirMensagem("Fim da playlist alcançado. Ative a repetição para reiniciar automaticamente.", "info");
           return;
         }
-        exibirMensagem(dados.erro || "Nao foi possivel avancar para a proxima musica.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível avançar para a próxima música.", "erro");
         return;
       }
 
@@ -273,7 +279,7 @@
         iniciarReproducao: deveTocar,
         reiniciarMesmaFaixa: Boolean(dados.reiniciada),
       });
-      exibirMensagem(dados.mensagem || "Avancou para a proxima musica.", "info");
+      exibirMensagem(dados.mensagem || "Avançou para a próxima música.", "info");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     }
@@ -289,12 +295,12 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel retornar para a musica anterior.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível retornar para a música anterior.", "erro");
         return;
       }
 
       aplicarEstadoPlaylist(dados.playlist, { iniciarReproducao: deveTocar });
-      exibirMensagem(dados.mensagem || "Retornou para a musica anterior.", "info");
+      exibirMensagem(dados.mensagem || "Retornou para a música anterior.", "info");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     }
@@ -308,12 +314,12 @@
       );
 
       if (!ok) {
-        exibirMensagem(dados.erro || "Nao foi possivel alterar a repeticao.", "erro");
+        exibirMensagem(dados.erro || "Não foi possível alterar a repetição.", "erro");
         return;
       }
 
       aplicarEstadoPlaylist(dados.playlist, { iniciarReproducao: false });
-      exibirMensagem(dados.mensagem || "Configuracao de repeticao atualizada.", "info");
+      exibirMensagem(dados.mensagem || "Configuração de repetição atualizada.", "info");
     } catch (erro) {
       exibirMensagem(erro.message, "erro");
     }
@@ -421,7 +427,7 @@
     if (promessa && typeof promessa.catch === "function") {
       promessa.catch(() => {
         atualizarEstadoBotaoReproducao("Pronta para reproduzir");
-        exibirMensagem("Clique em Reproduzir para iniciar o audio no navegador.", "info");
+        exibirMensagem("Clique em Reproduzir para iniciar o áudio no navegador.", "info");
       });
     }
   }
@@ -436,7 +442,7 @@
     el.btnReproduzir.setAttribute("aria-label", reproduzindo ? "Pausar música" : "Reproduzir música");
 
     el.atualEstado.classList.toggle("reproduzindo", reproduzindo);
-    if (rotuloPersonalizado) {
+    if (typeof rotuloPersonalizado === "string" && rotuloPersonalizado !== "") {
       el.atualEstado.textContent = rotuloPersonalizado;
     } else if (!temMusica) {
       el.atualEstado.textContent = "Sem música selecionada";
@@ -497,7 +503,7 @@
       return;
     }
     atualizarEstadoBotaoReproducao("Erro de reprodução");
-    exibirMensagem("Nao foi possivel reproduzir este arquivo de audio no navegador.", "erro");
+    exibirMensagem("Não foi possível reproduzir este arquivo de áudio no navegador.", "erro");
   }
 
   function alterarVolume() {

@@ -101,9 +101,9 @@ func (c *ControladorPlaylist) adicionarMusica(w http.ResponseWriter, r *http.Req
 	}
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
-	mensagem := "Musica adicionada ao final da playlist."
+	mensagem := "Música adicionada ao final da playlist."
 	if strings.EqualFold(strings.TrimSpace(posicao), "inicio") {
-		mensagem = "Musica adicionada no inicio da playlist."
+		mensagem = "Música adicionada no início da playlist."
 	}
 
 	responderJSON(w, http.StatusCreated, RespostaAPI{
@@ -128,7 +128,7 @@ func (c *ControladorPlaylist) removerMusica(w http.ResponseWriter, r *http.Reque
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
 	responderJSON(w, http.StatusOK, RespostaAPI{
-		Mensagem: "Musica removida da playlist.",
+		Mensagem: "Música removida da playlist.",
 		Musica:   &musica,
 		Playlist: &estado,
 	})
@@ -149,7 +149,7 @@ func (c *ControladorPlaylist) selecionarMusica(w http.ResponseWriter, r *http.Re
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
 	responderJSON(w, http.StatusOK, RespostaAPI{
-		Mensagem: "Musica atual atualizada.",
+		Mensagem: "Música atual atualizada.",
 		Musica:   &musica,
 		Playlist: &estado,
 	})
@@ -198,9 +198,9 @@ func (c *ControladorPlaylist) avancar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
-	mensagem := "Avancou para a proxima musica."
+	mensagem := "Avançou para a próxima música."
 	if reiniciada {
-		mensagem = "Playlist reiniciada a partir da primeira musica."
+		mensagem = "Playlist reiniciada a partir da primeira música."
 	}
 
 	responderJSON(w, http.StatusOK, RespostaAPI{
@@ -220,7 +220,7 @@ func (c *ControladorPlaylist) retroceder(w http.ResponseWriter, r *http.Request)
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
 	responderJSON(w, http.StatusOK, RespostaAPI{
-		Mensagem: "Retornou para a musica anterior.",
+		Mensagem: "Retornou para a música anterior.",
 		Musica:   &musica,
 		Playlist: &estado,
 	})
@@ -243,9 +243,9 @@ func (c *ControladorPlaylist) atualizarRepeticao(w http.ResponseWriter, r *http.
 	}
 
 	estado, _ := c.servico.ObterEstado(ordemSegura(r))
-	mensagem := "Repeticao da playlist desativada."
+	mensagem := "Repetição da playlist desativada."
 	if ativo {
-		mensagem = "Repeticao da playlist ativada."
+		mensagem = "Repetição da playlist ativada."
 	}
 
 	responderJSON(w, http.StatusOK, RespostaAPI{
@@ -272,8 +272,26 @@ func (c *ControladorPlaylist) servirAudio(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// ServeFile oferece suporte nativo a Range Requests para avancar e retroceder na barra de progresso.
-	http.ServeFile(w, r, caminho)
+	arquivoDisco, err := os.Open(caminho)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			responderErro(w, http.StatusNotFound, "arquivo de audio nao encontrado")
+			return
+		}
+		responderErro(w, http.StatusInternalServerError, "erro ao abrir arquivo de audio")
+		return
+	}
+	defer arquivoDisco.Close()
+
+	info, err := arquivoDisco.Stat()
+	if err != nil || info.IsDir() {
+		responderErro(w, http.StatusNotFound, "arquivo de audio nao encontrado")
+		return
+	}
+
+	// ServeContent com SectionReader oferece suporte nativo a Range Requests para avancar e retroceder na barra de progresso.
+	leitor := io.NewSectionReader(arquivoDisco, 0, info.Size())
+	http.ServeContent(w, r, info.Name(), info.ModTime(), leitor)
 }
 
 func lerID(r *http.Request) (int, error) {
