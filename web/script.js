@@ -633,9 +633,166 @@
   }
 
   function renderizarEstrutura(estado) {
+    const nos = Array.isArray(estado.nos) ? estado.nos : [];
+    const inverso = estado.ordem === "inversa";
+
+    const noInicio = nos.find((item) => item.ehInicio) || null;
+    const noFim = nos.find((item) => item.ehFim) || null;
+    const noAtual = nos.find((item) => item.ehAtual) || null;
+
+    el.ponteiroInicio.textContent = formatarReferenciaResumo(noInicio);
+    el.ponteiroAtual.textContent = formatarReferenciaResumo(noAtual);
+    el.ponteiroFim.textContent = formatarReferenciaResumo(noFim);
     el.ponteiroTamanho.textContent = String(estado.tamanho);
-    el.ponteiroPercurso.textContent =
-      estado.ordem === "inversa" ? "Percurso: Fim → Início" : "Percurso: Início → Fim";
+    el.ponteiroPercurso.textContent = inverso
+      ? "Percurso: Fim → Início"
+      : "Percurso: Início → Fim";
+
+    el.visualizacaoLista.textContent = "";
+
+    if (nos.length === 0) {
+      const vazio = document.createElement("p");
+      vazio.className = "estado-vazio";
+      vazio.textContent = "Lista vazia: Inicio = nil | Fim = nil | Atual = nil";
+      el.visualizacaoLista.append(vazio);
+      return;
+    }
+
+    const cadeia = document.createElement("div");
+    cadeia.className = "cadeia-nos";
+
+    cadeia.append(criarBlocoNil());
+    cadeia.append(criarSetaLigacao("←", inverso ? "Proximo" : "Anterior"));
+
+    nos.forEach((no, indice) => {
+      cadeia.append(criarCartaoNo(no));
+      if (indice < nos.length - 1) {
+        cadeia.append(criarSetaLigacao("⇄", inverso ? "Proximo / Anterior" : "Anterior / Proximo"));
+      }
+    });
+
+    cadeia.append(criarSetaLigacao("→", inverso ? "Anterior" : "Proximo"));
+    cadeia.append(criarBlocoNil());
+
+    const resumoTextual = document.createElement("p");
+    resumoTextual.className = "resumo-textual-cadeia";
+    resumoTextual.textContent = construirResumoTextualCadeia(nos, inverso);
+
+    el.visualizacaoLista.append(cadeia, resumoTextual);
+  }
+
+  function formatarReferenciaResumo(no) {
+    if (!no || !no.musica) {
+      return "nil";
+    }
+    return `#${no.musica.id} — ${no.musica.titulo}`;
+  }
+
+  function formatarPonteiroNo(id, titulo) {
+    if (id === null || id === undefined) {
+      return "nil";
+    }
+    return `#${id} (${titulo})`;
+  }
+
+  function criarBlocoNil() {
+    const bloco = document.createElement("div");
+    bloco.className = "no-nil";
+    bloco.textContent = "nil";
+    return bloco;
+  }
+
+  function criarSetaLigacao(simbolo, rotulo) {
+    const seta = document.createElement("div");
+    seta.className = "seta-ligacao";
+    seta.setAttribute("aria-hidden", "true");
+
+    const simboloEl = document.createElement("span");
+    simboloEl.className = "seta-simbolo";
+    simboloEl.textContent = simbolo;
+
+    const rotuloEl = document.createElement("span");
+    rotuloEl.className = "seta-rotulo";
+    rotuloEl.textContent = rotulo;
+
+    seta.append(simboloEl, rotuloEl);
+    return seta;
+  }
+
+  function criarCartaoNo(no) {
+    const cartao = document.createElement("article");
+    cartao.className = no.ehAtual ? "no-card no-atual" : "no-card";
+
+    const topo = document.createElement("div");
+    topo.className = "no-topo";
+
+    const idEl = document.createElement("span");
+    idEl.className = "no-id";
+    idEl.textContent = `Nó #${no.musica.id}`;
+
+    const etiquetas = document.createElement("div");
+    etiquetas.className = "no-etiquetas";
+    if (no.ehInicio) {
+      etiquetas.append(criarBadge("Inicio", "badge-inicio"));
+    }
+    if (no.ehAtual) {
+      etiquetas.append(criarBadge("Atual", "badge-atual"));
+    }
+    if (no.ehFim) {
+      etiquetas.append(criarBadge("Fim", "badge-fim"));
+    }
+
+    topo.append(idEl, etiquetas);
+
+    const corpo = document.createElement("div");
+    corpo.className = "no-corpo";
+
+    const titulo = document.createElement("p");
+    titulo.className = "no-titulo";
+    titulo.textContent = no.musica.titulo;
+    titulo.title = no.musica.titulo;
+
+    const artista = document.createElement("p");
+    artista.className = "no-artista";
+    artista.textContent = no.musica.artista;
+    artista.title = no.musica.artista;
+
+    corpo.append(titulo, artista);
+
+    const ponteiros = document.createElement("div");
+    ponteiros.className = "no-ponteiros";
+
+    ponteiros.append(
+      criarLinhaPonteiro("Anterior:", formatarPonteiroNo(no.anteriorId, no.anteriorTitulo)),
+      criarLinhaPonteiro("Proximo:", formatarPonteiroNo(no.proximoId, no.proximoTitulo))
+    );
+
+    cartao.append(topo, corpo, ponteiros);
+    return cartao;
+  }
+
+  function criarLinhaPonteiro(rotulo, valor) {
+    const linha = document.createElement("div");
+    linha.className = "no-ponteiro-linha";
+
+    const rotuloEl = document.createElement("span");
+    rotuloEl.textContent = rotulo;
+
+    const valorEl = document.createElement("span");
+    valorEl.textContent = valor;
+    valorEl.title = valor;
+
+    linha.append(rotuloEl, valorEl);
+    return linha;
+  }
+
+  function construirResumoTextualCadeia(nos, inverso) {
+    const partes = nos.map((no) => `[${no.musica.titulo}]`);
+    const base = `nil <- ${partes.join(" <-> ")} -> nil`;
+    if (inverso) {
+      return `${base}  (percurso inverso: Fim -> Inicio)`;
+    }
+    return base;
   }
 
   function criarBadge(texto, classeExtra) {
