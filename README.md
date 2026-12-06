@@ -82,6 +82,37 @@ A estrutura será implementada manualmente em Go, utilizando ponteiros, sem util
 
 O manual de usuário será concluído após o desenvolvimento do sistema, contendo as instruções de instalação, execução e utilização das funcionalidades.
 
-## 8. Conclusão
+## 8. Créditos e Licenças das Músicas de Demonstração
+
+As três faixas instrumentais incluídas em `musicas/demonstracao/` são composições e gravações originais de **Kevin MacLeod** disponibilizadas oficialmente em [Incompetech](https://incompetech.com/) sob a licença **Creative Commons: By Attribution 4.0 International (CC BY 4.0)**, que permite expressamente o uso e a redistribuição dos arquivos mediante atribuição.
+
+### 1. Bossa Antigua
+- **Arquivo:** `musicas/demonstracao/bossa_antigua.mp3`
+- **Artista / responsável pela gravação:** Kevin MacLeod
+- **Fonte original:** Incompetech (Royalty-Free Music Library)
+- **Link da fonte:** https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3
+- **Licença:** Creative Commons: By Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+- **Créditos exigidos pela licença:**
+  `"Bossa Antigua" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)`
+
+### 2. Electro Cabello
+- **Arquivo:** `musicas/demonstracao/electro_cabello.mp3`
+- **Artista / responsável pela gravação:** Kevin MacLeod
+- **Fonte original:** Incompetech (Royalty-Free Music Library)
+- **Link da fonte:** https://incompetech.com/music/royalty-free/mp3-royaltyfree/Electro%20Cabello.mp3
+- **Licença:** Creative Commons: By Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+- **Créditos exigidos pela licença:**
+  `"Electro Cabello" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)`
+
+### 3. Carefree
+- **Arquivo:** `musicas/demonstracao/carefree.mp3`
+- **Artista / responsável pela gravação:** Kevin MacLeod
+- **Fonte original:** Incompetech (Royalty-Free Music Library)
+- **Link da fonte:** https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3
+- **Licença:** Creative Commons: By Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+- **Créditos exigidos pela licença:**
+  `"Carefree" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)`
+
+## 9. Conclusão
 
 Com o desenvolvimento deste projeto, espera-se demonstrar na prática como uma lista duplamente encadeada pode ser utilizada em uma aplicação do mundo real, facilitando o gerenciamento e a navegação entre músicas de uma playlist.

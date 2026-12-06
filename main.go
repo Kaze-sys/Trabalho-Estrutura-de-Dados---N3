@@ -50,7 +50,23 @@ func main() {
 }
 
 func musicasDemonstracaoIniciais() []modelos.Musica {
-	return nil
+	return []modelos.Musica{
+		{
+			Titulo:  "Bossa Antigua",
+			Artista: "Kevin MacLeod",
+			Arquivo: "bossa_antigua.mp3",
+		},
+		{
+			Titulo:  "Electro Cabello",
+			Artista: "Kevin MacLeod",
+			Arquivo: "electro_cabello.mp3",
+		},
+		{
+			Titulo:  "Carefree",
+			Artista: "Kevin MacLeod",
+			Arquivo: "carefree.mp3",
+		},
+	}
 }
 
 // servirArquivosWeb entrega apenas arquivos regulares da pasta web, sem listar diretorios.
