@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -78,12 +79,13 @@ func servirArquivosWeb(dirWeb string) http.HandlerFunc {
 	}
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		caminhoRelativo := strings.TrimPrefix(filepath.Clean(r.URL.Path), "/")
+		// path.Clean trata a URL sempre com "/", inclusive no Windows.
+		caminhoRelativo := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
 		if caminhoRelativo == "" || caminhoRelativo == "." {
 			caminhoRelativo = "index.html"
 		}
 
-		alvoAbs, err := filepath.Abs(filepath.Join(baseAbs, caminhoRelativo))
+		alvoAbs, err := filepath.Abs(filepath.Join(baseAbs, filepath.FromSlash(caminhoRelativo)))
 		if err != nil {
 			http.NotFound(w, r)
 			return
